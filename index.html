@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Исторический комикс — Абулхайрхан и политическая обстановка (Дашт‑и Кипчак и Мавераннахр)</title>
+  <meta name="description" content="Комикс по содержанию: Абулхайрхан (1412–) — избрание 1428 в Туре, Хорезм 1430, завоевания на Сырдарье 1446, вмешательство в дела Тимуридов, основания Казахского ханства 1465–1466, территории и значение." />
+  <style>
+    :root{
+      --bg:#0f1b2b; --card:#13243a; --text:#eaf0f8; --muted:#b7c3d6; --gold:#d4af37; --axis:rgba(255,255,255,.28);
+      --shadow:0 12px 36px rgba(0,0,0,.38);
+      --gap:24px; --radius:18px;
+      --bubble:#101a29; --bubble-hero:#182b45; --bubble-narr:#0e2338; --bubble-text:#eaf0f8;
+      --per-view:2; /* сколько панелей в кадре */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial;overflow:hidden}
+    img{max-width:100%;display:block}
+    a{color:var(--gold)}
+
+    /* Горизонтальная лента: ровно 2 панели на экране */
+    main{overflow:hidden}
+    .strip{display:grid;grid-auto-flow:column;gap:var(--gap);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:16px var(--gap);height:100svh}
+    .strip{grid-auto-columns:calc((100vw - var(--gap) * (var(--per-view) + 1)) / var(--per-view))}
+    .strip::-webkit-scrollbar{height:10px}
+    .strip::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:999px}
+    /* Edge mask чтобы подрезать края и усилить фокус на 2 панелях */
+    .strip{mask-image:linear-gradient(90deg, transparent 0, rgba(0,0,0,.85) 24px, #000 calc(100% - 24px), transparent 100%)}
+
+    /* Панели-комикса */
+    section.panel{position:relative;height:calc(100svh - 48px);scroll-snap-align:start;display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+    .panel .card{background:var(--card);border:1px solid var(--axis);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;position:relative;opacity:0;transform:translateY(18px) scale(.98);height:100%}
+    .panel.inview .card{animation:floatIn .7s cubic-bezier(.2,.8,.2,1) both}
+    .panel.inview .card:nth-child(1){animation-delay:.05s}
+    .panel.inview .card:nth-child(2){animation-delay:.15s}
+    .panel.full{grid-template-columns:1fr}
+
+    /* Медиа */
+    .media{position:relative;height:100%;min-height:0;display:grid;place-items:center;background:linear-gradient(135deg,#0e1d31,#122845)}
+    .media img{object-fit:cover;width:100%;height:100%;transform:scale(1.02);transition:transform 12s ease}
+    .panel.inview .media img{transform:scale(1.07)}
+    .caption{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.35);backdrop-filter:blur(2px);padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font-size:.9rem;color:#d9e6ff}
+
+    /* Речевые облачка — ВСЕГДА видимы (не исчезают) */
+    .bubble{--c:var(--bubble);position:absolute;max-width:min(520px,80%);background:var(--c);color:var(--bubble-text);padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+    .bubble.hero{--c:var(--bubble-hero)}
+    .bubble.narr{--c:var(--bubble-narr);font-style:italic}
+    .bubble h4{margin:0 0 6px 0;font-size:.95rem;color:#ffd772;font-weight:700}
+    .bubble.small{font-size:.95rem;padding:10px 12px}
+    .bubble:before{content:"";position:absolute;width:0;height:0;border:10px solid transparent}
+    .left:before{left:-18px;top:18px;border-right-color:var(--c)}
+    .right:before{right:-18px;top:18px;border-left-color:var(--c)}
+    .top:before{top:-18px;left:24px;border-bottom-color:var(--c)}
+    .bottom:before{bottom:-18px;left:24px;border-top-color:var(--c)}
+    /* Одноразовый мягкий поп‑эффект при первом показе (поверх видимости) */
+    .bubble.once{opacity:0;transform:translateY(10px) scale(.92)}
+    .panel.inview .bubble.once{animation:pop .5s ease forwards}
+
+    /* Анимации */
+    @keyframes floatIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.92)}60%{opacity:1;transform:translateY(0) scale(1.02)}100%{transform:translateY(0) scale(1)}}
+
+    /* Панель управления — всегда видна внизу по центру */
+    .toolbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:center;background:rgba(10,20,30,.55);backdrop-filter:blur(6px) saturate(120%);border:1px solid rgba(255,255,255,.08);padding:8px 12px;border-radius:14px;box-shadow:var(--shadow)}
+    .btn{background:linear-gradient(180deg,#213750,#12243e);color:var(--text);border:1px solid var(--axis);padding:10px 14px;border-radius:12px;cursor:pointer;user-select:none;box-shadow:var(--shadow);font-weight:700}
+    .btn.gold{background:linear-gradient(180deg,#2a2a18,#1b1b10);border-color:#b4952d;color:#f6e9b9}
+    .btn:active{transform:translateY(1px)}
+
+    /* Адаптив: на телефонах показываем по одному слайду */
+    @media (max-width:880px){
+      :root{--per-view:1}
+      section.panel{grid-template-columns:1fr;min-height:auto}
+      .bubble{max-width:86%}
+    }
+
+    /* Предпочтение минимальной анимации */
+    @media (prefers-reduced-motion:reduce){
+      .panel,.panel .card,.bubble,.bubble.once{transition:none;animation:none}
+      .media img{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="strip" class="strip">
+      <!-- ПАНЕЛЬ 1: Тизер -->
+      <section class="panel full" data-label="Тизер">
+        <div class="card media" style="height:100%;">
+          <img src="./img/BG.png" alt="Степь и крепость — пролог" loading="lazy" />
+          <div class="bubble narr top once" style="left:24px;max-width:560px;" data-delay="200">Добро пожаловать в комикс‑урок: Дашт‑и Кипчак и Мавераннахр в XV веке. Листайте →: два кадра за раз, короткие реплики и факты.</div>
+          <div class="bubble right hero once" style="right:24px;bottom:24px;max-width:420px;" data-delay="650"><h4>Ведущий</h4>В конце — блиц из 3 вопросов. Без шпаргалок, ага. Готовы?</div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 2: Ранние годы (1412) -->
+      <section class="panel" data-label="1412 — ранние годы">
+        <div class="card media">
+          <img src="./img/K1.png" alt="Юный Абулхайрхан" loading="lazy" />
+          <div class="bubble left hero once" style="left:18px;bottom:24px" data-delay="250"><h4>Абулхайрхан</h4>Я — Абулхайр. Осиротел рано, но характер закалён степью. В 16 попал в плен — мангытские бии такие: «Отпускаем, пригодится улусу» — и вытащили.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K2.png" alt="Вожди узбекского улуса" loading="lazy" />
+          <div class="bubble right small once" style="right:18px;top:18px" data-delay="450"><h4>Мангытские бии</h4>Парень толковый. Берём под крыло — пригодится улусу.</div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 3: Избрание 1428, столица Тура -->
+      <section class="panel" data-label="1428 — избрание ханом">
+        <div class="card media">
+          <img src="./img/K3.png" alt="Город Тура — выбор хана" loading="lazy" />
+          <div class="bubble left hero once" style="left:18px;top:18px" data-delay="200"><h4>Курултай</h4>Тура, 1428. Выбрали хана — спойлер: Абулхайр. Столицу тоже назовём Тура — чтоб не забыть, где договорились.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K4.png" alt="Разрыв с Золотой Ордой" loading="lazy" />
+          <div class="bubble narr bottom once" style="left:24px;" data-delay="380">Разрываем зависимость от Орды. Рабочее название: «Сделаем улус снова сильным». Опора — мангытские эмиры (Ваккас-бий и др.).</div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 4: 1430 — Хорезм -->
+      <section class="panel" data-label="1430 — Хорезм">
+        <div class="card media">
+          <img src="./img/K5.png" alt="Хорезм" loading="lazy" />
+          <div class="bubble right once" style="right:18px;top:18px" data-delay="200"><h4>Абулхайрхан</h4>1430. Хорезм взял. Титул «Великий хан» примерил — размер не подошёл, оставил на вешалке.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K6.png" alt="Южные земли ханства" loading="lazy" />
+          <div class="bubble narr top once" style="left:24px;" data-delay="380">Юг под контролем — дыхание степи стабильное.</div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 5: 1446 — Сырдарья -->
+      <section class="panel" data-label="1446 — Сырдарья">
+        <div class="card media">
+          <img src="./img/K7.png" alt="Сыгнак, Аккурган, Аркук, Узген" loading="lazy" />
+          <div class="bubble left hero once" style="left:18px;bottom:24px" data-delay="240"><h4>Походы</h4>1446. Чек-лист: Сыгнак — есть, Аккурган — есть, Аркук — есть, Узген — есть. Столицу — в Сыгнак, ближе к делам.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K8.png" alt="Соседство с Тимуридами" loading="lazy" />
+          <div class="bubble narr top once" style="left:24px;" data-delay="420">Соседями стали Тимуриды. Политика уровня «эксперт». </div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 6: Тимуриды, династические связи -->
+      <section class="panel" data-label="Тимуриды и брак">
+        <div class="card media">
+          <img src="./img/K9.png" alt="Рабия Султан‑бегим" loading="lazy" />
+          <div class="bubble right once" style="right:18px;top:18px" data-delay="220"><h4>Династический союз</h4>Женился на Рабии Султан-бегим — дочери Улугбека. Семейные ужины: он про звёзды, я — про степь.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K10.png" alt="Кучкунджи‑ходжа" loading="lazy" />
+          <div class="bubble left small once" style="left:18px;bottom:18px" data-delay="420"><h4>Кучкунджи‑ходжа</h4>Запомните имя — спойлер к тесту: позже правлю Бухарой.</div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 7: 1465–1466 — Казахское ханство -->
+      <section class="panel" data-label="1465–1466 — Казахское ханство">
+        <div class="card media">
+          <img src="./img/K11.png" alt="Гирей и Джанибек" loading="lazy" />
+          <div class="bubble left hero once" style="left:18px;top:18px" data-delay="200"><h4>Гирей и Джанибек</h4>В Могулистан — и запускаем стартап «Казахское ханство» (1465–1466). MVP готов, масштабируем степь.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K12.png" alt="Чуйская долина и Семиречье" loading="lazy" />
+          <div class="bubble narr bottom once" style="left:24px;" data-delay="380">Чуй и Семиречье — зона роста.</div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 8: Территории государства -->
+      <section class="panel" data-label="Территории">
+        <div class="card media">
+          <img src="./img/K13.png" alt="Протяжённость государства" loading="lazy" />
+          <div class="bubble right once" style="right:18px;top:18px" data-delay="200"><h4>Протяжённость</h4>Маршрут улуса: Яик → Балхаш, Сырдарья → Тобол/Иртыш. Навигатор: «Держитесь степи». </div>
+        </div>
+        <div class="card media">
+          <img src="./img/K14.png" alt="Улус Джучи" loading="lazy" />
+          <div class="bubble left small once" style="left:18px;bottom:18px" data-delay="420">Золотая Орда теряет контроль над улусом Джучи. Система: «доступ запрещён». </div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 9: Политическая карта, Абу Саид Мирза -->
+      <section class="panel" data-label="Политическая карта">
+        <div class="card media">
+          <img src="./img/K15.png" alt="Политическая карта региона" loading="lazy" />
+          <div class="bubble left hero once" style="left:18px;top:18px" data-delay="220"><h4>Соперничество</h4>Поддержу Абу Саида Мирзу за Самарканд. Это как шахматы, только коней больше — и все настоящие.</div>
+        </div>
+        <div class="card media">
+          <img src="./img/K16.png" alt="Хорасан и распад Тимуридов" loading="lazy" />
+          <div class="bubble narr bottom once" style="left:24px;" data-delay="420">После 1469 Тимуриды дробятся — карта начинает «дрожать». </div>
+        </div>
+      </section>
+
+      <!-- ПАНЕЛЬ 10: Итоги + блиц -->
+      <section class="panel full" data-label="Итоги">
+        <div class="card media" style="height:100%;">
+          <img src="./img/BG2.png" alt="Итоги и значение" loading="lazy" />
+          <div class="bubble narr top once" style="left:24px;max-width:620px" data-delay="250">Абулхайрхан — объединитель степных племён Восточного Дашт‑и Кипчака и создатель сильного ханства. Династические связи с Тимуридами, соседство с новым Казахским ханством — ключ к политической мозаике региона XV века.</div>
+          <div class="bubble right hero once" style="right:24px;bottom:24px;max-width:460px" data-delay="650"><h4>Блиц</h4>1) Где и когда его избрали ханом? 2) Какие города на Сырдарье были взяты в 1446? 3) Кто основал Казахское ханство? Без гугла 😉</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toolbar" role="toolbar" aria-label="Навигация по панелям">
+    <button class="btn" id="btnPrev" title="Предыдущая (←)">◀ Назад</button>
+    <button class="btn gold" id="btnNext" title="Следующая (→ / Space)">Дальше ▶</button>
+    <button class="btn" id="btnFS" title="Полноэкранный режим">⛶ Полноэкранный</button>
+  </div>
+
+  <script>
+    // Элементы
+    const strip = document.getElementById('strip');
+    const panels = [...strip.querySelectorAll('section.panel')];
+
+    // IO: анимируем карточки и облачка один раз, но текст всегда остаётся
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add('inview');
+          // одноразовый pop для bubble.once
+          en.target.querySelectorAll('.bubble.once').forEach((b,i)=>{
+            if(b.dataset.played) return;
+            const base = +(b.getAttribute('data-delay')||200) + i*120;
+            b.style.animationDelay = base + 'ms';
+            // после анимации помечаем как сыгранное, чтобы не пряталось
+            b.addEventListener('animationend', ()=>{ b.classList.remove('once'); b.dataset.played = '1'; }, {once:true});
+          });
+        }
+      });
+    },{threshold:.55, root: strip});
+
+    panels.forEach(p=> io.observe(p));
+
+    // Навигация (две панели в кадре)
+    let current = 0;
+    function scrollToPanel(i){
+      const clamped = Math.max(0, Math.min(i, panels.length-1));
+      panels[clamped].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+      current = clamped;
+    }
+    function next(){ scrollToPanel(current+1); }
+    function prev(){ scrollToPanel(current-1); }
+
+    document.addEventListener('keydown', (e) => {
+      const isSpace = e.key === ' ' || e.code === 'Space';
+      if (['ArrowRight','PageDown'].includes(e.key) || isSpace) { e.preventDefault(); next(); }
+      if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+      if ((e.key || '').toLowerCase() === 'h') {
+        alert(`Подсказка:\n←/PageUp — назад\n→/Space/PageDown — дальше\nКнопки внизу — тоже работают.`);
+      }
+    });
+
+    document.getElementById('btnNext').onclick = next;
+    document.getElementById('btnPrev').onclick = prev;
+
+    // Полноэкранный режим
+    const fsBtn = document.getElementById('btnFS');
+    function setFsLabel(){
+      fsBtn.textContent = document.fullscreenElement ? '⛶ Выйти из полноэкрана' : '⛶ Полноэкранный';
+    }
+    fsBtn.onclick = async ()=>{
+      try{
+        if(!document.fullscreenElement){
+          await document.documentElement.requestFullscreen();
+        }else{
+          await document.exitFullscreen();
+        }
+      }catch(e){ console.warn('Fullscreen error', e); }
+      setFsLabel();
+    };
+    document.addEventListener('fullscreenchange', setFsLabel);
+
+    // Автофокус на первую пару панелей
+    window.addEventListener('load', ()=> scrollToPanel(0));
+  </script>
+</body>
+</html>
+
+
+
+
+
+
